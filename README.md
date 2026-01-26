@@ -1,4 +1,4 @@
-**try and fail but never fail to try...**
+**no days off please...**
 - 👋 Hi, I’m Trieu Huynh.
 - 🔭 My research interests include:
   + Linux Embedded
