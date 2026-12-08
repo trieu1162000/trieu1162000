@@ -15,3 +15,13 @@ trieu1162000/trieu1162000 is a ✨ special ✨ repository because its `README.md
 You can click the Preview link to take a look at your changes.
 --->
 ![logo](https://github.com/user-attachments/assets/861dbf03-a082-4f5f-a82e-55ebfc4a2b12)
+
+---
+
+## Contributions
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/trieu1162000/trieu1162000/output/github-contribution-grid-snake-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/trieu1162000/trieu1162000/output/github-contribution-grid-snake.svg">
+  <img alt="Animated contribution grid snake" src="https://raw.githubusercontent.com/trieu1162000/trieu1162000/output/github-contribution-grid-snake.svg">
+</picture>
