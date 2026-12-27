@@ -1,90 +1,35 @@
-name: Convert Giphy to ASCII GIF
+name: Generate Snake
 
 on:
+  # Chạy 2 lần mỗi ngày (00:00 và 12:00 UTC)
+  schedule:
+    - cron: "0 */12 * * *"
+  # Cho phép bấm chạy thủ công từ tab Actions
   workflow_dispatch:
-
-permissions:
-  contents: read
+  # Cập nhật mỗi khi README/workflow thay đổi trên nhánh main
+  push:
+    branches:
+      - main
 
 jobs:
-  convert:
+  generate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-      - name: Download and convert the animation
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y imagemagick fonts-dejavu-core
-          command -v convert
-          command -v identify
-          curl --fail --location --retry 3 --silent --show-error \
-            'https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExbjJwYXFqMXVxZnBoNHo2dHN4bHJ6enIwaHQxbmRmdjEwcmI3cnowNCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/mcsPU3SkKrYDdW3aAU/giphy.gif' \
-            -o /tmp/cat-typing.gif
-          mkdir -p /tmp/ascii-frames assets
-          convert /tmp/cat-typing.gif -coalesce -resize '80x40!' -colorspace Gray -depth 8 \
-            txt:/tmp/ascii-frames/pixels-%03d.txt
-          python3 - <<'PY'
-          import re
-          import subprocess
-          from pathlib import Path
-
-          source = Path("/tmp/cat-typing.gif")
-          text_frames = sorted(Path("/tmp/ascii-frames").glob("pixels-*.txt"))
-          if not text_frames:
-              raise RuntimeError("ImageMagick produced no frames")
-
-          delays = [
-              max(2, int(delay))
-              for delay in subprocess.check_output(
-                  ["identify", "-format", "%T\\n", str(source)], text=True
-              ).splitlines()
-          ]
-          frame_count = len(text_frames)
-          keep_count = min(frame_count, 48)
-          selected = [
-              round(index * (frame_count - 1) / max(1, keep_count - 1))
-              for index in range(keep_count)
-          ]
-          ramp = "@%#*+=-:. "
-          rendered = []
-
-          for output_index, frame_index in enumerate(selected):
-              raw = text_frames[frame_index].read_text()
-              values = [
-                  float(value)
-                  for value in re.findall(r"gray\(([0-9.]+)\)", raw)
-              ]
-              if len(values) != 80 * 40:
-                  raise RuntimeError(f"Unexpected pixel count in {text_frames[frame_index]}")
-              rows = [
-                  "".join(
-                      ramp[min(len(ramp) - 1, int(values[y * 80 + x] * len(ramp) / 256))]
-                      for x in range(80)
-                  )
-                  for y in range(40)
-              ]
-              args = [
-                  "convert", "-size", "540x540", "xc:white",
-                  "-font", "DejaVu-Sans-Mono", "-pointsize", "10", "-fill", "#111111",
-              ]
-              for row_index, row in enumerate(rows):
-                  args.extend(["-draw", f"text 8,{13 * (row_index + 1)} '{row}'"])
-              frame_path = Path(f"/tmp/ascii-frames/frame-{output_index:03d}.png")
-              args.append(str(frame_path))
-              subprocess.run(args, check=True)
-              rendered.append(frame_path)
-
-          gif_args = ["convert"]
-          for position, frame_path in enumerate(rendered):
-              start = selected[position]
-              stop = selected[position + 1] if position + 1 < len(selected) else frame_count
-              delay = sum(delays[start:stop]) if delays else 6
-              gif_args.extend(["-delay", str(max(2, delay)), str(frame_path)])
-          gif_args.extend(["-loop", "0", "-layers", "Optimize", "assets/cat-typing-ascii.gif"])
-          subprocess.run(gif_args, check=True)
-          PY
-      - uses: actions/upload-artifact@v4
+      - name: Generate snake animation
+        uses: Platane/snk@v3
+        id: snake-gif
         with:
-          name: cat-typing-ascii-gif
-          path: assets/cat-typing-ascii.gif
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/github-contribution-grid-snake.svg
+            dist/github-contribution-grid-snake-dark.svg?palette=github-dark
+
+      - name: Push to output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

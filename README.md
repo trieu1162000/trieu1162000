@@ -1,5 +1,5 @@
 <div align="center">
-<img src="https://media.giphy.com/media/mcsPU3SkKrYDdW3aAU/giphy.gif" alt="Cat typing on a computer" width="480">
+<img src="assets/cat-typing-ascii.gif" alt="ASCII animation of a cat typing on a computer" width="480">
 <h2>👋 Hi, I’m Trieu Huynh.</h2>
 </div>
 
